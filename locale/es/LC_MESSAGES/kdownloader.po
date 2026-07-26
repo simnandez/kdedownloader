@@ -1,0 +1,107 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: kdownloader 1.0\n"
+"POT-Creation-Date: 2026-07-26 14:23+0200\n"
+"PO-Revision-Date: 2026-07-26 14:23+0200\n"
+"Last-Translator: Juanjo Menent <jmenent@simnandez.esl>\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "KDE YouTube to MP3 Downloader"
+msgstr "KDE YouTube a MP3 Downloader"
+
+msgid "Language:"
+msgstr "Idioma:"
+
+msgid "YouTube URL:"
+msgstr "URL de YouTube:"
+
+msgid "Paste video link here..."
+msgstr "Pega aquí el enlace del vídeo..."
+
+msgid "Convert to MP3"
+msgstr "Convertir a MP3"
+
+msgid "Process progress:"
+msgstr "Progreso del proceso:"
+
+msgid "⚠️ yt-dlp not detected in /usr/local/bin/. Preparing download..."
+msgstr "⚠️ yt-dlp no detectado en /usr/local/bin/. Preparando descarga..."
+
+msgid "💡 yt-dlp correctly detected in: %s"
+msgstr "💡 yt-dlp detectado correctamente en: %s"
+
+msgid "🔍 Installed version: %s"
+msgstr "🔍 Versión instalada: %s"
+
+msgid "🔄 New version available (%s). Updating from %s..."
+msgstr "🔄 Nueva versión disponible (%s). Actualizando desde %s..."
+
+msgid "✅ yt-dlp is up to date (%s)."
+msgstr "✅ yt-dlp está actualizado (%s)."
+
+msgid "⚠️ Could not check for updates: %s"
+msgstr "⚠️ No se pudo comprobar si hay actualizaciones: %s"
+
+msgid "⬇️ Downloading executable from GitHub..."
+msgstr "⬇️ Descargando ejecutable desde GitHub..."
+
+msgid "❌ Error during download: %s"
+msgstr "❌ Error durante la descarga: %s"
+
+msgid "Network Error"
+msgstr "Error de red"
+
+msgid "Could not download the file:\n%s"
+msgstr "No se pudo descargar el archivo:\n%s"
+
+msgid "🔐 Requesting permissions to install in /usr/local/bin/..."
+msgstr "🔐 Solicitando permisos para instalar en /usr/local/bin/..."
+
+msgid "✅ yt-dlp successfully installed in /usr/local/bin/yt-dlp."
+msgstr "✅ yt-dlp instalado correctamente en /usr/local/bin/yt-dlp."
+
+msgid "Success"
+msgstr "Éxito"
+
+msgid "yt-dlp has been installed correctly."
+msgstr "yt-dlp se ha instalado correctamente."
+
+msgid "❌ Error: Authentication cancelled or installation failed."
+msgstr "❌ Error: Se canceló la autenticación o falló la instalación."
+
+msgid "Error"
+msgstr "Error"
+
+msgid "Could not move yt-dlp to /usr/local/bin/."
+msgstr "No se pudo mover yt-dlp a /usr/local/bin/."
+
+msgid "Empty Field"
+msgstr "Campo vacío"
+
+msgid "Please enter a valid URL."
+msgstr "Por favor, introduce una URL válida."
+
+msgid "🎵 Starting download in: %s\n"
+msgstr "🎵 Iniciando descarga en: %s\n"
+
+msgid "\n🎉 Download completed successfully!"
+msgstr "\n🎉 ¡Descarga completada con éxito!"
+
+msgid "Completed"
+msgstr "Completado"
+
+msgid "The MP3 file has been saved to your Music folder."
+msgstr "El archivo MP3 se ha guardado en tu carpeta de Música."
+
+msgid "\n❌ Process finished with errors (Exit code: %s)."
+msgstr "\n❌ El proceso terminó con errores (Código de salida: %s)."
+
+msgid "Download Error"
+msgstr "Error de descarga"
+
+msgid "There was a problem processing the video."
+msgstr "Hubo un problema al procesar el vídeo."
