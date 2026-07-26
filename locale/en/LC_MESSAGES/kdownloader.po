@@ -1,9 +1,10 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: kdownloader 1.0\n"
-"POT-Creation-Date: 2026-07-26 14:23+0200\n"
-"PO-Revision-Date: 2026-07-26 14:23+0200\n"
-"Last-Translator: Juanjo <simnandez@local>\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-07-26 18:15+0200\n"
+"PO-Revision-Date: 2026-07-26 18:15+0200\n"
+"Last-Translator: Juanjo Menent<jmenent@simnandez.es>\n"
 "Language-Team: English\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
@@ -16,8 +17,8 @@ msgstr "KDE YouTube Downloader"
 msgid "Language:"
 msgstr "Language:"
 
-msgid "YouTube URL:"
-msgstr "YouTube URL:"
+msgid "Video Source"
+msgstr "Video Source"
 
 msgid "Paste video link here..."
 msgstr "Paste video link here..."
@@ -25,17 +26,14 @@ msgstr "Paste video link here..."
 msgid "Paste"
 msgstr "Paste"
 
-msgid "Clipboard"
-msgstr "Clipboard"
+msgid "From Chrome"
+msgstr "From Chrome"
 
-msgid "Clipboard is empty."
-msgstr "Clipboard is empty."
+msgid "Capture URL from active playback in Chrome via D-Bus"
+msgstr "Capture URL from active playback in Chrome via D-Bus"
 
-msgid "📋 YouTube URL detected in clipboard."
-msgstr "📋 YouTube URL detected in clipboard."
-
-msgid "📋 YouTube URL pasted from clipboard."
-msgstr "📋 YouTube URL pasted from clipboard."
+msgid "Download Options"
+msgstr "Download Options"
 
 msgid "Format:"
 msgstr "Format:"
@@ -61,23 +59,50 @@ msgstr "720p HD"
 msgid "480p SD"
 msgstr "480p SD"
 
-msgid "Download Video"
-msgstr "Download Video"
-
-msgid "Download directory:"
-msgstr "Download directory:"
+msgid "Save to:"
+msgstr "Save to:"
 
 msgid "Browse..."
 msgstr "Browse..."
 
-msgid "Select Download Directory"
-msgstr "Select Download Directory"
-
 msgid "Convert to MP3"
 msgstr "Convert to MP3"
 
-msgid "Process progress:"
-msgstr "Process progress:"
+msgid "Download Video"
+msgstr "Download Video"
+
+msgid "Progress"
+msgstr "Progress"
+
+msgid "📋 YouTube URL detected in clipboard."
+msgstr "📋 YouTube URL detected in clipboard."
+
+msgid "📋 YouTube URL pasted from clipboard."
+msgstr "📋 YouTube URL pasted from clipboard."
+
+msgid "Clipboard"
+msgstr "Clipboard"
+
+msgid "Clipboard is empty."
+msgstr "Clipboard is empty."
+
+msgid "🎵 YouTube URL captured from Chrome (D-Bus): %s"
+msgstr "🎵 YouTube URL captured from Chrome (D-Bus): %s"
+
+msgid "⚠️ No active YouTube video detected in Chrome via D-Bus."
+msgstr "⚠️ No active YouTube video detected in Chrome via D-Bus."
+
+msgid "D-Bus MPRIS"
+msgstr "D-Bus MPRIS"
+
+msgid "No active YouTube video detected in Chrome or browser.\nMake sure the video is playing or paused in Chrome."
+msgstr "No active YouTube video detected in Chrome or browser.\nMake sure the video is playing or paused in Chrome."
+
+msgid "❌ D-Bus query error: %s"
+msgstr "❌ D-Bus query error: %s"
+
+msgid "Select Download Directory"
+msgstr "Select Download Directory"
 
 msgid "⚠️ yt-dlp not detected in /usr/local/bin/. Preparing download..."
 msgstr "⚠️ yt-dlp not detected in /usr/local/bin/. Preparing download..."
@@ -156,24 +181,3 @@ msgstr "Download Error"
 
 msgid "There was a problem processing the video."
 msgstr "There was a problem processing the video."
-
-msgid "From Chrome"
-msgstr "From Chrome"
-
-msgid "Capture URL from active playback in Chrome via D-Bus"
-msgstr "Capture URL from active playback in Chrome via D-Bus"
-
-msgid "🎵 YouTube URL captured from Chrome (D-Bus): %s"
-msgstr "🎵 YouTube URL captured from Chrome (D-Bus): %s"
-
-msgid "⚠️ No active YouTube video detected in Chrome via D-Bus."
-msgstr "⚠️ No active YouTube video detected in Chrome via D-Bus."
-
-msgid "D-Bus MPRIS"
-msgstr "D-Bus MPRIS"
-
-msgid "No active YouTube video detected in Chrome or browser.\nMake sure the video is playing or paused in Chrome."
-msgstr "No active YouTube video detected in Chrome or browser.\nMake sure the video is playing or paused in Chrome."
-
-msgid "❌ D-Bus query error: %s"
-msgstr "❌ D-Bus query error: %s"

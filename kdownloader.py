@@ -7,9 +7,11 @@ import json
 import subprocess
 import re
 from PyQt6.QtCore import QProcess, QSettings, QStandardPaths, Qt
+from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import (
     QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, 
-    QLineEdit, QPushButton, QTextEdit, QComboBox, QMessageBox, QFileDialog
+    QLineEdit, QPushButton, QTextEdit, QComboBox, QMessageBox, 
+    QFileDialog, QProgressBar, QGroupBox
 )
 
 # Configuración de localización (gettext)
@@ -27,15 +29,103 @@ def setup_i18n(lang="es"):
 
 _ = setup_i18n("es")
 
+# Estilos basados dinámicamente en la paleta del sistema KDE Plasma con corrección de desplegables
+MODERN_STYLE = """
+QWidget {
+    font-family: "Noto Sans", "Segoe UI", sans-serif;
+    font-size: 13px;
+}
+QGroupBox {
+    font-weight: bold;
+    border: 1px solid palette(mid);
+    border-radius: 8px;
+    margin-top: 10px;
+    padding-top: 12px;
+}
+QGroupBox::title {
+    subcontrol-origin: margin;
+    subcontrol-position: top left;
+    padding: 0 8px;
+}
+QLineEdit, QComboBox {
+    padding: 6px 10px;
+    border: 1px solid palette(mid);
+    border-radius: 6px;
+    background-color: palette(base);
+    color: palette(text);
+}
+QLineEdit:focus, QComboBox:focus {
+    border: 1px solid palette(highlight);
+}
+
+/* Fix para el menú desplegable emergente de los QComboBox */
+QComboBox QAbstractItemView {
+    border: 1px solid palette(mid);
+    border-radius: 6px;
+    background-color: palette(base);
+    color: palette(text);
+    selection-background-color: palette(highlight);
+    selection-color: palette(highlighted-text);
+    padding: 4px;
+    outline: 0px;
+}
+QComboBox::drop-down {
+    border: none;
+    subcontrol-origin: padding;
+    subcontrol-position: top right;
+    width: 24px;
+}
+
+QPushButton {
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid palette(mid);
+    background-color: palette(button);
+    color: palette(button-text);
+}
+QPushButton:hover {
+    background-color: palette(highlight);
+    color: palette(highlighted-text);
+    border-color: palette(highlight);
+}
+QPushButton#downloadBtn {
+    background-color: palette(highlight);
+    color: palette(highlighted-text);
+    font-weight: bold;
+    font-size: 14px;
+    padding: 10px;
+    border: none;
+}
+QPushButton#downloadBtn:disabled {
+    opacity: 0.5;
+}
+QProgressBar {
+    border: 1px solid palette(mid);
+    border-radius: 6px;
+    text-align: center;
+    background-color: palette(base);
+    color: palette(text);
+}
+QProgressBar::chunk {
+    background-color: palette(highlight);
+    border-radius: 5px;
+}
+QTextEdit {
+    border: 1px solid palette(mid);
+    border-radius: 6px;
+    background-color: palette(base);
+    color: palette(text);
+    font-family: "Hack", "Monospace", monospace;
+    font-size: 11px;
+}
+"""
 
 class KDownloader(QWidget):
     def __init__(self):
         super().__init__()
         
-        # Gestor de configuración persistente (~/.config/Simnandez/KDownloader.conf)
         self.settings = QSettings("Simnandez", "KDownloader")
         
-        # 1. Obtener directorio de descarga por defecto (Música del sistema)
         default_music_dir = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.MusicLocation)
         if not default_music_dir:
             default_music_dir = os.path.expanduser("~/Music")
@@ -50,97 +140,121 @@ class KDownloader(QWidget):
         global _
         _ = setup_i18n(self.current_lang)
 
+        self.setStyleSheet(MODERN_STYLE)
         self.init_ui()
         self.check_clipboard_on_startup()
         self.check_ytdlp_installation()
 
     def init_ui(self):
         self.setWindowTitle(_("KDE YouTube Downloader"))
-        self.resize(650, 520)
-        layout = QVBoxLayout()
+        self.setWindowIcon(QIcon.fromTheme("download", QIcon.fromTheme("get-hot-new-stuff")))
+        self.resize(680, 580)
+        
+        main_layout = QVBoxLayout()
+        main_layout.setSpacing(12)
+        main_layout.setContentsMargins(16, 16, 16, 16)
 
-        # Selector de Idioma
-        lang_layout = QHBoxLayout()
-        lang_label = QLabel(_("Language:"))
+        # Header: Título e Idioma
+        header_layout = QHBoxLayout()
+        header_title = QLabel(_("<b>KDownloader</b>"))
+        header_title.setStyleSheet("font-size: 16px; color: palette(highlight);")
+        
         self.lang_combo = QComboBox()
-        self.lang_combo.addItem("Español", "es")
-        self.lang_combo.addItem("English", "en")
+        self.lang_combo.addItem(QIcon.fromTheme("preferences-desktop-locale"), "Español", "es")
+        self.lang_combo.addItem(QIcon.fromTheme("preferences-desktop-locale"), "English", "en")
         
         idx = self.lang_combo.findData(self.current_lang)
         if idx >= 0:
             self.lang_combo.setCurrentIndex(idx)
         self.lang_combo.currentIndexChanged.connect(self.change_language)
-        
-        lang_layout.addWidget(lang_label)
-        lang_layout.addWidget(self.lang_combo)
-        lang_layout.addStretch()
-        layout.addLayout(lang_layout)
 
-        # Campo URL, Botón Pegar y Botón D-Bus Chrome
+        header_layout.addWidget(header_title)
+        header_layout.addStretch()
+        header_layout.addWidget(QLabel(_("Language:")))
+        header_layout.addWidget(self.lang_combo)
+        main_layout.addLayout(header_layout)
+
+        # Grupo 1: Enlace de entrada
+        url_group = QGroupBox(_("Video Source"))
         url_layout = QHBoxLayout()
-        url_label = QLabel(_("YouTube URL:"))
+        
         self.url_input = QLineEdit()
         self.url_input.setPlaceholderText(_("Paste video link here..."))
         
         self.paste_btn = QPushButton(_("Paste"))
+        self.paste_btn.setIcon(QIcon.fromTheme("edit-paste"))
         self.paste_btn.clicked.connect(self.paste_from_clipboard)
 
         self.chrome_btn = QPushButton(_("From Chrome"))
+        self.chrome_btn.setIcon(QIcon.fromTheme("web-browser", QIcon.fromTheme("google-chrome")))
         self.chrome_btn.setToolTip(_("Capture URL from active playback in Chrome via D-Bus"))
         self.chrome_btn.clicked.connect(self.capture_from_mpris)
 
-        url_layout.addWidget(url_label)
         url_layout.addWidget(self.url_input)
         url_layout.addWidget(self.paste_btn)
         url_layout.addWidget(self.chrome_btn)
-        layout.addLayout(url_layout)
+        url_group.setLayout(url_layout)
+        main_layout.addWidget(url_group)
 
-        # Formato y Calidad
-        options_layout = QHBoxLayout()
-        format_label = QLabel(_("Format:"))
+        # Grupo 2: Opciones de formato y directorio
+        opts_group = QGroupBox(_("Download Options"))
+        opts_layout = QVBoxLayout()
+        
+        row1 = QHBoxLayout()
         self.format_combo = QComboBox()
-        self.format_combo.addItem("MP3 (Audio)", "mp3")
-        self.format_combo.addItem("MP4 (Video)", "mp4")
+        self.format_combo.addItem(QIcon.fromTheme("audio-x-generic"), "MP3 (Audio)", "mp3")
+        self.format_combo.addItem(QIcon.fromTheme("video-x-generic"), "MP4 (Video)", "mp4")
         self.format_combo.currentIndexChanged.connect(self.on_format_changed)
         
-        quality_label = QLabel(_("Quality:"))
         self.quality_combo = QComboBox()
 
-        options_layout.addWidget(format_label)
-        options_layout.addWidget(self.format_combo)
-        options_layout.addWidget(quality_label)
-        options_layout.addWidget(self.quality_combo)
-        options_layout.addStretch()
-        layout.addLayout(options_layout)
+        row1.addWidget(QLabel(_("Format:")))
+        row1.addWidget(self.format_combo)
+        row1.addWidget(QLabel(_("Quality:")))
+        row1.addWidget(self.quality_combo)
+        row1.addStretch()
 
-        # Directorio de Descarga
-        dir_layout = QHBoxLayout()
-        dir_label = QLabel(_("Download directory:"))
+        row2 = QHBoxLayout()
         self.dir_input = QLineEdit(self.download_dir)
         self.dir_input.setReadOnly(True)
         self.browse_btn = QPushButton(_("Browse..."))
+        self.browse_btn.setIcon(QIcon.fromTheme("folder-open"))
         self.browse_btn.clicked.connect(self.select_directory)
-        
-        dir_layout.addWidget(dir_label)
-        dir_layout.addWidget(self.dir_input)
-        dir_layout.addWidget(self.browse_btn)
-        layout.addLayout(dir_layout)
 
-        # Botón Descargar
+        row2.addWidget(QLabel(_("Save to:")))
+        row2.addWidget(self.dir_input)
+        row2.addWidget(self.browse_btn)
+
+        opts_layout.addLayout(row1)
+        opts_layout.addLayout(row2)
+        opts_group.setLayout(opts_layout)
+        main_layout.addWidget(opts_group)
+
+        # Botón Principal de Descarga
         self.download_btn = QPushButton(_("Convert to MP3"))
+        self.download_btn.setObjectName("downloadBtn")
+        self.download_btn.setIcon(QIcon.fromTheme("download"))
         self.download_btn.clicked.connect(self.start_download)
-        layout.addWidget(self.download_btn)
+        main_layout.addWidget(self.download_btn)
 
-        # Registro de consola
-        log_label = QLabel(_("Process progress:"))
-        layout.addWidget(log_label)
+        # Grupo 3: Barra de progreso y Consola
+        progress_group = QGroupBox(_("Progress"))
+        progress_layout = QVBoxLayout()
+        
+        self.progress_bar = QProgressBar()
+        self.progress_bar.setValue(0)
+        self.progress_bar.setTextVisible(True)
+        
         self.log_area = QTextEdit()
         self.log_area.setReadOnly(True)
-        layout.addWidget(self.log_area)
+        self.log_area.setMaximumHeight(130)
 
-        self.setLayout(layout)
-        
-        # Inicializar opciones de calidad según el formato por defecto (MP3)
+        progress_layout.addWidget(self.progress_bar)
+        progress_layout.addWidget(self.log_area)
+        progress_group.setLayout(progress_layout)
+        main_layout.addWidget(progress_group)
+
+        self.setLayout(main_layout)
         self.on_format_changed()
 
     def on_format_changed(self):
@@ -152,7 +266,7 @@ class KDownloader(QWidget):
             self.quality_combo.addItem(_("192 kbps (Medium)"), "5")
             self.quality_combo.addItem(_("128 kbps (Low)"), "9")
             self.download_btn.setText(_("Convert to MP3"))
-        else: # mp4
+        else:
             self.quality_combo.addItem(_("Best Quality"), "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best")
             self.quality_combo.addItem(_("720p HD"), "bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/best[height<=720]")
             self.quality_combo.addItem(_("480p SD"), "bestvideo[height<=480][ext=mp4]+bestaudio[ext=m4a]/best[height<=480]")
@@ -179,9 +293,7 @@ class KDownloader(QWidget):
             QMessageBox.information(self, _("Clipboard"), _("Clipboard is empty."))
 
     def capture_from_mpris(self):
-        """Consulta el bus D-Bus de KDE/MPRIS para capturar la URL activa en Chrome"""
         try:
-            # 1. Obtener lista de servicios MPRIS activos en D-Bus
             cmd_list = [
                 "dbus-send", "--session", "--dest=org.freedesktop.DBus",
                 "--type=method_call", "--print-reply",
@@ -189,16 +301,10 @@ class KDownloader(QWidget):
             ]
             res = subprocess.run(cmd_list, capture_output=True, text=True)
             
-            services = []
-            for line in res.stdout.splitlines():
-                if "org.mpris.MediaPlayer2." in line:
-                    parts = line.split('"')
-                    if len(parts) >= 2:
-                        services.append(parts[1])
-
+            services = [line.split('"')[1] for line in res.stdout.splitlines() if "org.mpris.MediaPlayer2." in line]
             found_url = None
+
             for service in services:
-                # Filtrar o priorizar reproductores de navegador (chrome, chromium, etc.)
                 cmd_meta = [
                     "dbus-send", "--session", "--print-reply",
                     f"--dest={service}", "/org/mpris/MediaPlayer2",
@@ -206,8 +312,6 @@ class KDownloader(QWidget):
                     "string:org.mpris.MediaPlayer2.Player", "string:Metadata"
                 ]
                 meta_res = subprocess.run(cmd_meta, capture_output=True, text=True)
-                
-                # Buscar patrones de URL de YouTube en los metadatos MPRIS
                 urls = re.findall(r'https?://(?:www\.)?(?:youtube\.com/watch\?v=|youtu\.be/)[^\s"]+', meta_res.stdout)
                 if urls:
                     found_url = urls[0]
@@ -319,6 +423,7 @@ class KDownloader(QWidget):
         quality_val = self.quality_combo.currentData()
 
         self.download_btn.setEnabled(False)
+        self.progress_bar.setValue(0)
         self.append_log(_("🎵 Starting download in: %s\n") % self.download_dir)
 
         self.process = QProcess(self)
@@ -335,7 +440,7 @@ class KDownloader(QWidget):
                 "--add-metadata",
                 "--embed-thumbnail"
             ])
-        else:  # mp4
+        else:
             args.extend([
                 "-f", quality_val,
                 "--add-metadata",
@@ -345,8 +450,15 @@ class KDownloader(QWidget):
         args.append(url)
         self.process.start(self.ytdlp_path, args)
 
+    def parse_progress(self, text):
+        match = re.search(r'\[download\]\s+(\d+\.\d+)%', text)
+        if match:
+            pct = int(float(match.group(1)))
+            self.progress_bar.setValue(pct)
+
     def handle_stdout(self):
         data = self.process.readAllStandardOutput().data().decode("utf-8", errors="replace")
+        self.parse_progress(data)
         self.append_log(data.strip())
 
     def handle_stderr(self):
@@ -356,6 +468,7 @@ class KDownloader(QWidget):
     def process_finished(self, exit_code, exit_status):
         self.download_btn.setEnabled(True)
         if exit_code == 0:
+            self.progress_bar.setValue(100)
             self.append_log(_("\n🎉 Download completed successfully!"))
             QMessageBox.information(self, _("Completed"), _("The file has been saved to your selected directory."))
         else:

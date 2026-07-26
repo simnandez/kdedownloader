@@ -1,9 +1,10 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: kdownloader 1.0\n"
-"POT-Creation-Date: 2026-07-26 14:23+0200\n"
-"PO-Revision-Date: 2026-07-26 14:23+0200\n"
-"Last-Translator: Juanjo Menent <jmenent@simnandez.es>\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-07-26 18:15+0200\n"
+"PO-Revision-Date: 2026-07-26 18:15+0200\n"
+"Last-Translator: Juanjo Menent<jmenent@simnandez.es>\n"
 "Language-Team: Spanish\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
@@ -11,31 +12,28 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 msgid "KDE YouTube Downloader"
-msgstr "KDE YouTube Downloader"
+msgstr "Descargador de YouTube para KDE"
 
 msgid "Language:"
 msgstr "Idioma:"
 
-msgid "YouTube URL:"
-msgstr "URL de YouTube:"
+msgid "Video Source"
+msgstr "Origen del vídeo"
 
 msgid "Paste video link here..."
-msgstr "Pega aquí el enlace del vídeo..."
+msgstr "Pega el enlace del vídeo aquí..."
 
 msgid "Paste"
 msgstr "Pegar"
 
-msgid "Clipboard"
-msgstr "Portapapeles"
+msgid "From Chrome"
+msgstr "Desde Chrome"
 
-msgid "Clipboard is empty."
-msgstr "El portapapeles está vacío."
+msgid "Capture URL from active playback in Chrome via D-Bus"
+msgstr "Captura la URL de la reproducción activa en Chrome mediante D-Bus"
 
-msgid "📋 YouTube URL detected in clipboard."
-msgstr "📋 URL de YouTube detectada en el portapapeles."
-
-msgid "📋 YouTube URL pasted from clipboard."
-msgstr "📋 URL de YouTube pegada desde el portapapeles."
+msgid "Download Options"
+msgstr "Opciones de descarga"
 
 msgid "Format:"
 msgstr "Formato:"
@@ -44,16 +42,16 @@ msgid "Quality:"
 msgstr "Calidad:"
 
 msgid "320 kbps (Best)"
-msgstr "320 kbps (Alta calidad)"
+msgstr "320 kbps (Máxima)"
 
 msgid "192 kbps (Medium)"
-msgstr "192 kbps (Calidad media)"
+msgstr "192 kbps (Media)"
 
-msgid "128 kbps (Low)"
-msgstr "128 kbps (Baja calidad)"
+msgid "128 kbps (Baja)"
+msgstr "128 kbps (Baja)"
 
 msgid "Best Quality"
-msgstr "Mejor calidad disponible"
+msgstr "Mejor calidad"
 
 msgid "720p HD"
 msgstr "720p HD"
@@ -61,23 +59,50 @@ msgstr "720p HD"
 msgid "480p SD"
 msgstr "480p SD"
 
-msgid "Download Video"
-msgstr "Descargar vídeo"
-
-msgid "Download directory:"
-msgstr "Directorio de descarga:"
+msgid "Save to:"
+msgstr "Guardar en:"
 
 msgid "Browse..."
-msgstr "Examinar..."
-
-msgid "Select Download Directory"
-msgstr "Seleccionar directorio de descarga"
+msgstr "Explorar..."
 
 msgid "Convert to MP3"
 msgstr "Convertir a MP3"
 
-msgid "Process progress:"
-msgstr "Progreso del proceso:"
+msgid "Download Video"
+msgstr "Descargar vídeo"
+
+msgid "Progress"
+msgstr "Progreso"
+
+msgid "📋 YouTube URL detected in clipboard."
+msgstr "📋 URL de YouTube detectada en el portapapeles."
+
+msgid "📋 YouTube URL pasted from clipboard."
+msgstr "📋 URL de YouTube pegada desde el portapapeles."
+
+msgid "Clipboard"
+msgstr "Portapapeles"
+
+msgid "Clipboard is empty."
+msgstr "El portapapeles está vacío."
+
+msgid "🎵 YouTube URL captured from Chrome (D-Bus): %s"
+msgstr "🎵 URL de YouTube capturada desde Chrome (D-Bus): %s"
+
+msgid "⚠️ No active YouTube video detected in Chrome via D-Bus."
+msgstr "⚠️ No se detectó ningún vídeo activo en Chrome mediante D-Bus."
+
+msgid "D-Bus MPRIS"
+msgstr "D-Bus MPRIS"
+
+msgid "No active YouTube video detected in Chrome or browser.\nMake sure the video is playing or paused in Chrome."
+msgstr "No se detectó ningún vídeo de YouTube activo en Chrome o en el navegador.\nAsegúrate de que el vídeo se esté reproduciendo o esté en pausa en Chrome."
+
+msgid "❌ D-Bus query error: %s"
+msgstr "❌ Error en la consulta D-Bus: %s"
+
+msgid "Select Download Directory"
+msgstr "Seleccionar directorio de descarga"
 
 msgid "⚠️ yt-dlp not detected in /usr/local/bin/. Preparing download..."
 msgstr "⚠️ yt-dlp no detectado en /usr/local/bin/. Preparando descarga..."
@@ -113,7 +138,7 @@ msgid "🔐 Requesting permissions to install in /usr/local/bin/..."
 msgstr "🔐 Solicitando permisos para instalar en /usr/local/bin/..."
 
 msgid "✅ yt-dlp successfully installed in /usr/local/bin/yt-dlp."
-msgstr "✅ yt-dlp instalado correctamente en /usr/local/bin/yt-dlp."
+msgstr "✅ yt-dlp se instaló correctamente en /usr/local/bin/yt-dlp."
 
 msgid "Success"
 msgstr "Éxito"
@@ -122,7 +147,7 @@ msgid "yt-dlp has been installed correctly."
 msgstr "yt-dlp se ha instalado correctamente."
 
 msgid "❌ Error: Authentication cancelled or installation failed."
-msgstr "❌ Error: Se canceló la autenticación o falló la instalación."
+msgstr "❌ Error: Autenticación cancelada o fallo en la instalación."
 
 msgid "Error"
 msgstr "Error"
@@ -149,31 +174,10 @@ msgid "The file has been saved to your selected directory."
 msgstr "El archivo se ha guardado en el directorio seleccionado."
 
 msgid "\n❌ Process finished with errors (Exit code: %s)."
-msgstr "\n❌ El proceso terminó con errores (Código de salida: %s)."
+msgstr "\n❌ Proceso finalizado con errores (Código de salida: %s)."
 
 msgid "Download Error"
 msgstr "Error de descarga"
 
 msgid "There was a problem processing the video."
 msgstr "Hubo un problema al procesar el vídeo."
-
-msgid "From Chrome"
-msgstr "Desde Chrome"
-
-msgid "Capture URL from active playback in Chrome via D-Bus"
-msgstr "Captura la URL de la reproducción activa en Chrome vía D-Bus"
-
-msgid "🎵 YouTube URL captured from Chrome (D-Bus): %s"
-msgstr "🎵 URL de YouTube capturada desde Chrome (D-Bus): %s"
-
-msgid "⚠️ No active YouTube video detected in Chrome via D-Bus."
-msgstr "⚠️ No se detectó ningún vídeo de YouTube activo en Chrome vía D-Bus."
-
-msgid "D-Bus MPRIS"
-msgstr "D-Bus MPRIS"
-
-msgid "No active YouTube video detected in Chrome or browser.\nMake sure the video is playing or paused in Chrome."
-msgstr "No se detectó ningún vídeo de YouTube activo en Chrome u otro navegador.\nAsegúrate de que el vídeo esté sonando o pausado en Chrome."
-
-msgid "❌ D-Bus query error: %s"
-msgstr "❌ Error al consultar D-Bus: %s"
