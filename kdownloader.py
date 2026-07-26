@@ -29,7 +29,6 @@ def setup_i18n(lang="es"):
 
 _ = setup_i18n("es")
 
-# Estilos basados dinámicamente en la paleta del sistema KDE Plasma con corrección de desplegables
 MODERN_STYLE = """
 QWidget {
     font-family: "Noto Sans", "Segoe UI", sans-serif;
@@ -134,6 +133,10 @@ class KDownloader(QWidget):
         if not os.path.exists(self.download_dir):
             os.makedirs(self.download_dir, exist_ok=True)
 
+        # Cargar opciones de descarga guardadas
+        self.last_format = self.settings.value("format", "mp3", type=str)
+        self.last_quality = self.settings.value("quality", "0", type=str)
+
         self.ytdlp_path = "/usr/local/bin/yt-dlp"
         self.current_lang = self.settings.value("language", "es", type=str)
         
@@ -204,9 +207,17 @@ class KDownloader(QWidget):
         self.format_combo = QComboBox()
         self.format_combo.addItem(QIcon.fromTheme("audio-x-generic"), "MP3 (Audio)", "mp3")
         self.format_combo.addItem(QIcon.fromTheme("video-x-generic"), "MP4 (Video)", "mp4")
-        self.format_combo.currentIndexChanged.connect(self.on_format_changed)
         
+        # Restaurar formato seleccionado previamente
+        fmt_idx = self.format_combo.findData(self.last_format)
+        if fmt_idx >= 0:
+            self.format_combo.setCurrentIndex(fmt_idx)
+
         self.quality_combo = QComboBox()
+
+        # Conectar señales tras inicializar ambos combos
+        self.format_combo.currentIndexChanged.connect(self.on_format_changed)
+        self.quality_combo.currentIndexChanged.connect(self.on_quality_changed)
 
         row1.addWidget(QLabel(_("Format:")))
         row1.addWidget(self.format_combo)
@@ -255,12 +266,19 @@ class KDownloader(QWidget):
         main_layout.addWidget(progress_group)
 
         self.setLayout(main_layout)
+        
+        # Poblado inicial de calidades según formato restaurado
         self.on_format_changed()
 
     def on_format_changed(self):
+        self.quality_combo.blockSignals(True)
         self.quality_combo.clear()
-        fmt = self.format_combo.currentData()
         
+        fmt = self.format_combo.currentData()
+        if fmt:
+            self.settings.setValue("format", fmt)
+            self.last_format = fmt
+
         if fmt == "mp3":
             self.quality_combo.addItem(_("320 kbps (Best)"), "0")
             self.quality_combo.addItem(_("192 kbps (Medium)"), "5")
@@ -271,6 +289,22 @@ class KDownloader(QWidget):
             self.quality_combo.addItem(_("720p HD"), "bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/best[height<=720]")
             self.quality_combo.addItem(_("480p SD"), "bestvideo[height<=480][ext=mp4]+bestaudio[ext=m4a]/best[height<=480]")
             self.download_btn.setText(_("Download Video"))
+
+        # Restaurar calidad si coincide con la opción actual, o seleccionar la primera por defecto
+        q_idx = self.quality_combo.findData(self.last_quality)
+        if q_idx >= 0:
+            self.quality_combo.setCurrentIndex(q_idx)
+        else:
+            self.quality_combo.setCurrentIndex(0)
+
+        self.quality_combo.blockSignals(False)
+        self.on_quality_changed()
+
+    def on_quality_changed(self):
+        quality_val = self.quality_combo.currentData()
+        if quality_val:
+            self.last_quality = quality_val
+            self.settings.setValue("quality", quality_val)
 
     def is_youtube_url(self, text):
         return "youtube.com/" in text or "youtu.be/" in text
