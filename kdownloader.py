@@ -5,6 +5,7 @@ import gettext
 import urllib.request
 import json
 import subprocess
+import re
 from PyQt6.QtCore import QProcess, QSettings, QStandardPaths, Qt
 from PyQt6.QtWidgets import (
     QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, 
@@ -55,7 +56,7 @@ class KDownloader(QWidget):
 
     def init_ui(self):
         self.setWindowTitle(_("KDE YouTube Downloader"))
-        self.resize(620, 520)
+        self.resize(650, 520)
         layout = QVBoxLayout()
 
         # Selector de Idioma
@@ -75,7 +76,7 @@ class KDownloader(QWidget):
         lang_layout.addStretch()
         layout.addLayout(lang_layout)
 
-        # Campo URL y Botón de Pegar
+        # Campo URL, Botón Pegar y Botón D-Bus Chrome
         url_layout = QHBoxLayout()
         url_label = QLabel(_("YouTube URL:"))
         self.url_input = QLineEdit()
@@ -84,9 +85,14 @@ class KDownloader(QWidget):
         self.paste_btn = QPushButton(_("Paste"))
         self.paste_btn.clicked.connect(self.paste_from_clipboard)
 
+        self.chrome_btn = QPushButton(_("From Chrome"))
+        self.chrome_btn.setToolTip(_("Capture URL from active playback in Chrome via D-Bus"))
+        self.chrome_btn.clicked.connect(self.capture_from_mpris)
+
         url_layout.addWidget(url_label)
         url_layout.addWidget(self.url_input)
         url_layout.addWidget(self.paste_btn)
+        url_layout.addWidget(self.chrome_btn)
         layout.addLayout(url_layout)
 
         # Formato y Calidad
@@ -171,6 +177,54 @@ class KDownloader(QWidget):
                 self.append_log(_("📋 YouTube URL pasted from clipboard."))
         else:
             QMessageBox.information(self, _("Clipboard"), _("Clipboard is empty."))
+
+    def capture_from_mpris(self):
+        """Consulta el bus D-Bus de KDE/MPRIS para capturar la URL activa en Chrome"""
+        try:
+            # 1. Obtener lista de servicios MPRIS activos en D-Bus
+            cmd_list = [
+                "dbus-send", "--session", "--dest=org.freedesktop.DBus",
+                "--type=method_call", "--print-reply",
+                "/org/freedesktop/DBus", "org.freedesktop.DBus.ListNames"
+            ]
+            res = subprocess.run(cmd_list, capture_output=True, text=True)
+            
+            services = []
+            for line in res.stdout.splitlines():
+                if "org.mpris.MediaPlayer2." in line:
+                    parts = line.split('"')
+                    if len(parts) >= 2:
+                        services.append(parts[1])
+
+            found_url = None
+            for service in services:
+                # Filtrar o priorizar reproductores de navegador (chrome, chromium, etc.)
+                cmd_meta = [
+                    "dbus-send", "--session", "--print-reply",
+                    f"--dest={service}", "/org/mpris/MediaPlayer2",
+                    "org.freedesktop.DBus.Properties.Get",
+                    "string:org.mpris.MediaPlayer2.Player", "string:Metadata"
+                ]
+                meta_res = subprocess.run(cmd_meta, capture_output=True, text=True)
+                
+                # Buscar patrones de URL de YouTube en los metadatos MPRIS
+                urls = re.findall(r'https?://(?:www\.)?(?:youtube\.com/watch\?v=|youtu\.be/)[^\s"]+', meta_res.stdout)
+                if urls:
+                    found_url = urls[0]
+                    break
+
+            if found_url:
+                self.url_input.setText(found_url)
+                self.append_log(_("🎵 YouTube URL captured from Chrome (D-Bus): %s") % found_url)
+            else:
+                self.append_log(_("⚠️ No active YouTube video detected in Chrome via D-Bus."))
+                QMessageBox.information(
+                    self, 
+                    _("D-Bus MPRIS"), 
+                    _("No active YouTube video detected in Chrome or browser.\nMake sure the video is playing or paused in Chrome.")
+                )
+        except Exception as e:
+            self.append_log(_("❌ D-Bus query error: %s") % str(e))
 
     def change_language(self, index):
         lang_code = self.lang_combo.itemData(index)

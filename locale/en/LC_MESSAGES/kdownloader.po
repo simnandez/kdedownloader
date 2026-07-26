@@ -156,3 +156,24 @@ msgstr "Download Error"
 
 msgid "There was a problem processing the video."
 msgstr "There was a problem processing the video."
+
+msgid "From Chrome"
+msgstr "From Chrome"
+
+msgid "Capture URL from active playback in Chrome via D-Bus"
+msgstr "Capture URL from active playback in Chrome via D-Bus"
+
+msgid "🎵 YouTube URL captured from Chrome (D-Bus): %s"
+msgstr "🎵 YouTube URL captured from Chrome (D-Bus): %s"
+
+msgid "⚠️ No active YouTube video detected in Chrome via D-Bus."
+msgstr "⚠️ No active YouTube video detected in Chrome via D-Bus."
+
+msgid "D-Bus MPRIS"
+msgstr "D-Bus MPRIS"
+
+msgid "No active YouTube video detected in Chrome or browser.\nMake sure the video is playing or paused in Chrome."
+msgstr "No active YouTube video detected in Chrome or browser.\nMake sure the video is playing or paused in Chrome."
+
+msgid "❌ D-Bus query error: %s"
+msgstr "❌ D-Bus query error: %s"
