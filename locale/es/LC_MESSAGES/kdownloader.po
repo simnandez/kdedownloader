@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: kdownloader 1.0\n"
 "POT-Creation-Date: 2026-07-26 14:23+0200\n"
 "PO-Revision-Date: 2026-07-26 14:23+0200\n"
-"Last-Translator: Juanjo Menent <jmenent@simnandez.esl>\n"
+"Last-Translator: Juanjo <jmenent@simnandez.es>\n"
 "Language-Team: Spanish\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
@@ -21,6 +21,15 @@ msgstr "URL de YouTube:"
 
 msgid "Paste video link here..."
 msgstr "Pega aquí el enlace del vídeo..."
+
+msgid "Download directory:"
+msgstr "Directorio de descarga:"
+
+msgid "Browse..."
+msgstr "Examinar..."
+
+msgid "Select Download Directory"
+msgstr "Seleccionar directorio de descarga"
 
 msgid "Convert to MP3"
 msgstr "Convertir a MP3"
@@ -94,8 +103,8 @@ msgstr "\n🎉 ¡Descarga completada con éxito!"
 msgid "Completed"
 msgstr "Completado"
 
-msgid "The MP3 file has been saved to your Music folder."
-msgstr "El archivo MP3 se ha guardado en tu carpeta de Música."
+msgid "The MP3 file has been saved to your selected directory."
+msgstr "El archivo MP3 se ha guardado en el directorio seleccionado."
 
 msgid "\n❌ Process finished with errors (Exit code: %s)."
 msgstr "\n❌ El proceso terminó con errores (Código de salida: %s)."
