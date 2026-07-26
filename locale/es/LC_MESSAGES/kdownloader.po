@@ -3,15 +3,15 @@ msgstr ""
 "Project-Id-Version: kdownloader 1.0\n"
 "POT-Creation-Date: 2026-07-26 14:23+0200\n"
 "PO-Revision-Date: 2026-07-26 14:23+0200\n"
-"Last-Translator: Juanjo <jmenent@simnandez.es>\n"
+"Last-Translator: Juanjo Menent <jmenent@simnandez.es>\n"
 "Language-Team: Spanish\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-msgid "KDE YouTube to MP3 Downloader"
-msgstr "KDE YouTube a MP3 Downloader"
+msgid "KDE YouTube Downloader"
+msgstr "KDE YouTube Downloader"
 
 msgid "Language:"
 msgstr "Idioma:"
@@ -21,6 +21,48 @@ msgstr "URL de YouTube:"
 
 msgid "Paste video link here..."
 msgstr "Pega aquí el enlace del vídeo..."
+
+msgid "Paste"
+msgstr "Pegar"
+
+msgid "Clipboard"
+msgstr "Portapapeles"
+
+msgid "Clipboard is empty."
+msgstr "El portapapeles está vacío."
+
+msgid "📋 YouTube URL detected in clipboard."
+msgstr "📋 URL de YouTube detectada en el portapapeles."
+
+msgid "📋 YouTube URL pasted from clipboard."
+msgstr "📋 URL de YouTube pegada desde el portapapeles."
+
+msgid "Format:"
+msgstr "Formato:"
+
+msgid "Quality:"
+msgstr "Calidad:"
+
+msgid "320 kbps (Best)"
+msgstr "320 kbps (Alta calidad)"
+
+msgid "192 kbps (Medium)"
+msgstr "192 kbps (Calidad media)"
+
+msgid "128 kbps (Low)"
+msgstr "128 kbps (Baja calidad)"
+
+msgid "Best Quality"
+msgstr "Mejor calidad disponible"
+
+msgid "720p HD"
+msgstr "720p HD"
+
+msgid "480p SD"
+msgstr "480p SD"
+
+msgid "Download Video"
+msgstr "Descargar vídeo"
 
 msgid "Download directory:"
 msgstr "Directorio de descarga:"
@@ -103,8 +145,8 @@ msgstr "\n🎉 ¡Descarga completada con éxito!"
 msgid "Completed"
 msgstr "Completado"
 
-msgid "The MP3 file has been saved to your selected directory."
-msgstr "El archivo MP3 se ha guardado en el directorio seleccionado."
+msgid "The file has been saved to your selected directory."
+msgstr "El archivo se ha guardado en el directorio seleccionado."
 
 msgid "\n❌ Process finished with errors (Exit code: %s)."
 msgstr "\n❌ El proceso terminó con errores (Código de salida: %s)."

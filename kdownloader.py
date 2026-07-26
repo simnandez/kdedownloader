@@ -50,11 +50,12 @@ class KDownloader(QWidget):
         _ = setup_i18n(self.current_lang)
 
         self.init_ui()
+        self.check_clipboard_on_startup()
         self.check_ytdlp_installation()
 
     def init_ui(self):
-        self.setWindowTitle(_("KDE YouTube to MP3 Downloader"))
-        self.resize(580, 450)
+        self.setWindowTitle(_("KDE YouTube Downloader"))
+        self.resize(620, 520)
         layout = QVBoxLayout()
 
         # Selector de Idioma
@@ -74,14 +75,37 @@ class KDownloader(QWidget):
         lang_layout.addStretch()
         layout.addLayout(lang_layout)
 
-        # Campo URL
+        # Campo URL y Botón de Pegar
         url_layout = QHBoxLayout()
         url_label = QLabel(_("YouTube URL:"))
         self.url_input = QLineEdit()
         self.url_input.setPlaceholderText(_("Paste video link here..."))
+        
+        self.paste_btn = QPushButton(_("Paste"))
+        self.paste_btn.clicked.connect(self.paste_from_clipboard)
+
         url_layout.addWidget(url_label)
         url_layout.addWidget(self.url_input)
+        url_layout.addWidget(self.paste_btn)
         layout.addLayout(url_layout)
+
+        # Formato y Calidad
+        options_layout = QHBoxLayout()
+        format_label = QLabel(_("Format:"))
+        self.format_combo = QComboBox()
+        self.format_combo.addItem("MP3 (Audio)", "mp3")
+        self.format_combo.addItem("MP4 (Video)", "mp4")
+        self.format_combo.currentIndexChanged.connect(self.on_format_changed)
+        
+        quality_label = QLabel(_("Quality:"))
+        self.quality_combo = QComboBox()
+
+        options_layout.addWidget(format_label)
+        options_layout.addWidget(self.format_combo)
+        options_layout.addWidget(quality_label)
+        options_layout.addWidget(self.quality_combo)
+        options_layout.addStretch()
+        layout.addLayout(options_layout)
 
         # Directorio de Descarga
         dir_layout = QHBoxLayout()
@@ -109,6 +133,44 @@ class KDownloader(QWidget):
         layout.addWidget(self.log_area)
 
         self.setLayout(layout)
+        
+        # Inicializar opciones de calidad según el formato por defecto (MP3)
+        self.on_format_changed()
+
+    def on_format_changed(self):
+        self.quality_combo.clear()
+        fmt = self.format_combo.currentData()
+        
+        if fmt == "mp3":
+            self.quality_combo.addItem(_("320 kbps (Best)"), "0")
+            self.quality_combo.addItem(_("192 kbps (Medium)"), "5")
+            self.quality_combo.addItem(_("128 kbps (Low)"), "9")
+            self.download_btn.setText(_("Convert to MP3"))
+        else: # mp4
+            self.quality_combo.addItem(_("Best Quality"), "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best")
+            self.quality_combo.addItem(_("720p HD"), "bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/best[height<=720]")
+            self.quality_combo.addItem(_("480p SD"), "bestvideo[height<=480][ext=mp4]+bestaudio[ext=m4a]/best[height<=480]")
+            self.download_btn.setText(_("Download Video"))
+
+    def is_youtube_url(self, text):
+        return "youtube.com/" in text or "youtu.be/" in text
+
+    def check_clipboard_on_startup(self):
+        clipboard = QApplication.clipboard()
+        text = clipboard.text().strip()
+        if self.is_youtube_url(text):
+            self.url_input.setText(text)
+            self.append_log(_("📋 YouTube URL detected in clipboard."))
+
+    def paste_from_clipboard(self):
+        clipboard = QApplication.clipboard()
+        text = clipboard.text().strip()
+        if text:
+            self.url_input.setText(text)
+            if self.is_youtube_url(text):
+                self.append_log(_("📋 YouTube URL pasted from clipboard."))
+        else:
+            QMessageBox.information(self, _("Clipboard"), _("Clipboard is empty."))
 
     def change_language(self, index):
         lang_code = self.lang_combo.itemData(index)
@@ -199,6 +261,9 @@ class KDownloader(QWidget):
             self.check_ytdlp_installation()
             return
 
+        fmt = self.format_combo.currentData()
+        quality_val = self.quality_combo.currentData()
+
         self.download_btn.setEnabled(False)
         self.append_log(_("🎵 Starting download in: %s\n") % self.download_dir)
 
@@ -207,11 +272,23 @@ class KDownloader(QWidget):
         self.process.readyReadStandardError.connect(self.handle_stderr)
         self.process.finished.connect(self.process_finished)
 
-        args = [
-            "-P", self.download_dir,
-            "-x", "--audio-format", "mp3",
-            url
-        ]
+        args = ["-P", self.download_dir]
+
+        if fmt == "mp3":
+            args.extend([
+                "-x", "--audio-format", "mp3",
+                "--audio-quality", quality_val,
+                "--add-metadata",
+                "--embed-thumbnail"
+            ])
+        else:  # mp4
+            args.extend([
+                "-f", quality_val,
+                "--add-metadata",
+                "--embed-thumbnail"
+            ])
+
+        args.append(url)
         self.process.start(self.ytdlp_path, args)
 
     def handle_stdout(self):
@@ -226,7 +303,7 @@ class KDownloader(QWidget):
         self.download_btn.setEnabled(True)
         if exit_code == 0:
             self.append_log(_("\n🎉 Download completed successfully!"))
-            QMessageBox.information(self, _("Completed"), _("The MP3 file has been saved to your selected directory."))
+            QMessageBox.information(self, _("Completed"), _("The file has been saved to your selected directory."))
         else:
             self.append_log(_("\n❌ Process finished with errors (Exit code: %s).") % str(exit_code))
             QMessageBox.critical(self, _("Download Error"), _("There was a problem processing the video."))
