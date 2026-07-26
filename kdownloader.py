@@ -7,7 +7,7 @@ import json
 import subprocess
 import re
 from PyQt6.QtCore import QProcess, QSettings, QStandardPaths, Qt
-from PyQt6.QtGui import QIcon
+from PyQt6.QtGui import QIcon, QFont, QFontDatabase
 from PyQt6.QtWidgets import (
     QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, 
     QLineEdit, QPushButton, QTextEdit, QComboBox, QMessageBox, 
@@ -29,95 +29,6 @@ def setup_i18n(lang="es"):
 
 _ = setup_i18n("es")
 
-MODERN_STYLE = """
-QWidget {
-    font-family: "Noto Sans", "Segoe UI", sans-serif;
-    font-size: 13px;
-}
-QGroupBox {
-    font-weight: bold;
-    border: 1px solid palette(mid);
-    border-radius: 8px;
-    margin-top: 10px;
-    padding-top: 12px;
-}
-QGroupBox::title {
-    subcontrol-origin: margin;
-    subcontrol-position: top left;
-    padding: 0 8px;
-}
-QLineEdit, QComboBox {
-    padding: 6px 10px;
-    border: 1px solid palette(mid);
-    border-radius: 6px;
-    background-color: palette(base);
-    color: palette(text);
-}
-QLineEdit:focus, QComboBox:focus {
-    border: 1px solid palette(highlight);
-}
-
-/* Fix para el menú desplegable emergente de los QComboBox */
-QComboBox QAbstractItemView {
-    border: 1px solid palette(mid);
-    border-radius: 6px;
-    background-color: palette(base);
-    color: palette(text);
-    selection-background-color: palette(highlight);
-    selection-color: palette(highlighted-text);
-    padding: 4px;
-    outline: 0px;
-}
-QComboBox::drop-down {
-    border: none;
-    subcontrol-origin: padding;
-    subcontrol-position: top right;
-    width: 24px;
-}
-
-QPushButton {
-    padding: 6px 14px;
-    border-radius: 6px;
-    border: 1px solid palette(mid);
-    background-color: palette(button);
-    color: palette(button-text);
-}
-QPushButton:hover {
-    background-color: palette(highlight);
-    color: palette(highlighted-text);
-    border-color: palette(highlight);
-}
-QPushButton#downloadBtn {
-    background-color: palette(highlight);
-    color: palette(highlighted-text);
-    font-weight: bold;
-    font-size: 14px;
-    padding: 10px;
-    border: none;
-}
-QPushButton#downloadBtn:disabled {
-    opacity: 0.5;
-}
-QProgressBar {
-    border: 1px solid palette(mid);
-    border-radius: 6px;
-    text-align: center;
-    background-color: palette(base);
-    color: palette(text);
-}
-QProgressBar::chunk {
-    background-color: palette(highlight);
-    border-radius: 5px;
-}
-QTextEdit {
-    border: 1px solid palette(mid);
-    border-radius: 6px;
-    background-color: palette(base);
-    color: palette(text);
-    font-family: "Hack", "Monospace", monospace;
-    font-size: 11px;
-}
-"""
 
 class KDownloader(QWidget):
     def __init__(self):
@@ -143,7 +54,6 @@ class KDownloader(QWidget):
         global _
         _ = setup_i18n(self.current_lang)
 
-        self.setStyleSheet(MODERN_STYLE)
         self.init_ui()
         self.check_clipboard_on_startup()
         self.check_ytdlp_installation()
@@ -154,13 +64,18 @@ class KDownloader(QWidget):
         self.resize(680, 580)
         
         main_layout = QVBoxLayout()
-        main_layout.setSpacing(12)
-        main_layout.setContentsMargins(16, 16, 16, 16)
+        main_layout.setSpacing(10)
+        main_layout.setContentsMargins(12, 12, 12, 12)
 
         # Header: Título e Idioma
         header_layout = QHBoxLayout()
-        header_title = QLabel(_("<b>KDownloader</b>"))
-        header_title.setStyleSheet("font-size: 16px; color: palette(highlight);")
+        header_title = QLabel(_("KDownloader"))
+        
+        # Tamaño y peso mediante QFont para respetar el renderizado nativo
+        title_font = header_title.font()
+        title_font.setPointSize(14)
+        title_font.setBold(True)
+        header_title.setFont(title_font)
         
         self.lang_combo = QComboBox()
         self.lang_combo.addItem(QIcon.fromTheme("preferences-desktop-locale"), "Español", "es")
@@ -183,13 +98,14 @@ class KDownloader(QWidget):
         
         self.url_input = QLineEdit()
         self.url_input.setPlaceholderText(_("Paste video link here..."))
+        self.url_input.setClearButtonEnabled(True)  # Botón de limpiado nativo
         
         self.paste_btn = QPushButton(_("Paste"))
         self.paste_btn.setIcon(QIcon.fromTheme("edit-paste"))
         self.paste_btn.clicked.connect(self.paste_from_clipboard)
 
         self.chrome_btn = QPushButton(_("From Chrome"))
-        self.chrome_btn.setIcon(QIcon.fromTheme("web-browser", QIcon.fromTheme("google-chrome")))
+        self.chrome_btn.setIcon(QIcon.fromTheme("google-chrome", QIcon.fromTheme("web-browser")))
         self.chrome_btn.setToolTip(_("Capture URL from active playback in Chrome via D-Bus"))
         self.chrome_btn.clicked.connect(self.capture_from_mpris)
 
@@ -208,14 +124,12 @@ class KDownloader(QWidget):
         self.format_combo.addItem(QIcon.fromTheme("audio-x-generic"), "MP3 (Audio)", "mp3")
         self.format_combo.addItem(QIcon.fromTheme("video-x-generic"), "MP4 (Video)", "mp4")
         
-        # Restaurar formato seleccionado previamente
         fmt_idx = self.format_combo.findData(self.last_format)
         if fmt_idx >= 0:
             self.format_combo.setCurrentIndex(fmt_idx)
 
         self.quality_combo = QComboBox()
 
-        # Conectar señales tras inicializar ambos combos
         self.format_combo.currentIndexChanged.connect(self.on_format_changed)
         self.quality_combo.currentIndexChanged.connect(self.on_quality_changed)
 
@@ -243,7 +157,9 @@ class KDownloader(QWidget):
 
         # Botón Principal de Descarga
         self.download_btn = QPushButton(_("Convert to MP3"))
-        self.download_btn.setObjectName("downloadBtn")
+        btn_font = self.download_btn.font()
+        btn_font.setBold(True)
+        self.download_btn.setFont(btn_font)
         self.download_btn.setIcon(QIcon.fromTheme("download"))
         self.download_btn.clicked.connect(self.start_download)
         main_layout.addWidget(self.download_btn)
@@ -259,6 +175,8 @@ class KDownloader(QWidget):
         self.log_area = QTextEdit()
         self.log_area.setReadOnly(True)
         self.log_area.setMaximumHeight(130)
+        # Obtenemos la fuente monoespaciada configurada en las Preferencias del Sistema de KDE
+        self.log_area.setFont(QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont))
 
         progress_layout.addWidget(self.progress_bar)
         progress_layout.addWidget(self.log_area)
@@ -267,7 +185,6 @@ class KDownloader(QWidget):
 
         self.setLayout(main_layout)
         
-        # Poblado inicial de calidades según formato restaurado
         self.on_format_changed()
 
     def on_format_changed(self):
@@ -290,7 +207,6 @@ class KDownloader(QWidget):
             self.quality_combo.addItem(_("480p SD"), "bestvideo[height<=480][ext=mp4]+bestaudio[ext=m4a]/best[height<=480]")
             self.download_btn.setText(_("Download Video"))
 
-        # Restaurar calidad si coincide con la opción actual, o seleccionar la primera por defecto
         q_idx = self.quality_combo.findData(self.last_quality)
         if q_idx >= 0:
             self.quality_combo.setCurrentIndex(q_idx)
